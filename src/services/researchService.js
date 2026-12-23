@@ -178,9 +178,18 @@ export const researchService = {
 
   async getAnswersForQuestion(questionId) {
     const client = requireSupabase()
-    const { data, error } = await client.rpc('admin_answers_for_question', { p_question_id: questionId })
-    throwIfError(error, 'Unable to load responses for this question')
-    return data.map((row) => ({
+    const rows = []
+    for (let from = 0; ; from += pageSize) {
+      const { data, error } = await client
+        .rpc('admin_answers_for_question', { p_question_id: questionId })
+        .order('submitted_at', { ascending: false })
+        .order('response_id')
+        .range(from, from + pageSize - 1)
+      throwIfError(error, 'Unable to load responses for this question')
+      rows.push(...data)
+      if (data.length < pageSize) break
+    }
+    return rows.map((row) => ({
       id: row.response_id,
       submittedAt: row.submitted_at,
       isAnonymous: row.is_anonymous,

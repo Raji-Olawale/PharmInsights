@@ -2,11 +2,21 @@ import { useCallback, useEffect, useMemo, useReducer } from 'react'
 import { DraftContext } from './DraftProviderContext'
 
 const STORAGE_KEY = 'pharmainsight-response-drafts'
+const MAX_AGE = 14 * 24 * 60 * 60 * 1000 // unfinished drafts are removed after 14 days
+
+function parseDrafts(raw) {
+  const stored = JSON.parse(raw || '{}')
+  if (!stored || typeof stored !== 'object' || Array.isArray(stored)) return {}
+  const now = Date.now()
+  return Object.fromEntries(Object.entries(stored)
+    .filter(([, draft]) => draft && now - (draft.savedAt ?? now) < MAX_AGE)
+    .map(([slug, draft]) => [slug, { ...draft, savedAt: draft.savedAt ?? now }]))
+}
 
 function readDrafts() {
   try {
-    const stored = JSON.parse(sessionStorage.getItem(STORAGE_KEY) || '{}')
-    const drafts = stored && typeof stored === 'object' && !Array.isArray(stored) ? stored : {}
+    // sessionStorage fallback keeps drafts that were started before this update
+    const drafts = parseDrafts(localStorage.getItem(STORAGE_KEY) ?? sessionStorage.getItem(STORAGE_KEY))
     return { drafts, storageError: '' }
   } catch (error) {
     return { drafts: {}, storageError: `Unable to restore saved responses: ${error.message}` }
@@ -36,7 +46,7 @@ function reducer(state, action) {
   } else {
     return state
   }
-  return { ...state, drafts: { ...state.drafts, [action.slug]: next } }
+  return { ...state, drafts: { ...state.drafts, [action.slug]: { ...next, savedAt: Date.now() } } }
 }
 
 export function DraftProvider({ children }) {
@@ -44,12 +54,27 @@ export function DraftProvider({ children }) {
 
   useEffect(() => {
     try {
-      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(state.drafts))
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.drafts))
+      sessionStorage.removeItem(STORAGE_KEY)
       dispatch({ type: 'clear-error' })
     } catch (error) {
       dispatch({ type: 'storage-error', message: `Unable to save this draft in this browser: ${error.message}` })
     }
   }, [state.drafts])
+
+  // Keep several open tabs in step, so an old tab cannot overwrite newer answers
+  useEffect(() => {
+    const sync = (event) => {
+      if (event.key !== STORAGE_KEY) return
+      try {
+        dispatch({ type: 'replace', drafts: parseDrafts(event.newValue) })
+      } catch (error) {
+        dispatch({ type: 'storage-error', message: `Unable to read saved responses: ${error.message}` })
+      }
+    }
+    window.addEventListener('storage', sync)
+    return () => window.removeEventListener('storage', sync)
+  }, [])
 
   const startDraft = useCallback((slug, isAnonymous, respondent = {}) => {
     dispatch({ type: 'start', slug, isAnonymous, respondent })

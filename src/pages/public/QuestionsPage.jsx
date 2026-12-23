@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 import { AlertCircle, ArrowLeft, ArrowRight, Check, Clock3, LockKeyhole, Save } from 'lucide-react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import ConfigurationError from '../../components/shared/ConfigurationError'
@@ -27,6 +27,17 @@ export default function QuestionsPage() {
   const followUpProvided = !question?.followUp || Boolean(response.followUp.trim())
   const canContinue = answerProvided && followUpProvided
 
+  // When no question is in the address, open the first unfinished one
+  const hasPosition = searchParams.has('q')
+  useEffect(() => {
+    if (hasPosition || !total || !draft) return
+    const next = questionnaire.questions.findIndex((item) => {
+      const saved = draft.answers[item.id]
+      return !saved?.answer.trim() || (item.followUp && !saved.followUp.trim())
+    })
+    setSearchParams({ q: String(next === -1 ? total - 1 : next) }, { replace: true })
+  }, [hasPosition, total, draft, questionnaire, setSearchParams])
+
   const setAnswer = (answer) => saveAnswer(slug, question.id, answer, response.followUp)
   const setFollowUp = (followUp) => saveAnswer(slug, question.id, response.answer, followUp)
   const move = (offset) => {
@@ -40,7 +51,7 @@ export default function QuestionsPage() {
   const status = useMemo(() => {
     if (storageError) return <span className="save-status save-error inline-flex items-center gap-[5px] text-[#bf554a]"><AlertCircle size={14} />Not saved</span>
     return canContinue
-      ? <span className="save-status save-done inline-flex items-center gap-[5px] text-[#32835c]"><Check size={14} />Saved in this session</span>
+      ? <span className="save-status save-done inline-flex items-center gap-[5px] text-[#32835c]"><Check size={14} />Saved on this device</span>
       : <span className="save-status inline-flex items-center gap-[5px] text-[#7c8a9a]"><Clock3 size={14} />Answer required</span>
   }, [canContinue, storageError])
 
@@ -68,7 +79,7 @@ export default function QuestionsPage() {
           {storageError && <p className="inline-error mt-[9px] mx-0 mb-0 text-[#b54d42] text-[10px]" role="alert">{storageError}</p>}
           <div className="question-card-footer mt-[21px] pt-4 border-t border-[#eef1f4] flex justify-between items-center gap-[15px] max-mobile:items-start max-mobile:flex-col max-mobile:gap-[13px]"><div className="autosave-note flex items-center gap-1.5 text-[#7c8a9a] text-[9px]"><Save size={15} />{status}</div><div className="question-actions flex gap-2 max-mobile:w-full">{index > 0 && <button className="button button-outline min-h-[42px] py-0 px-4 border border-transparent rounded-lg inline-flex items-center justify-center gap-[9px] text-xs font-bold transition-all duration-200 enabled:hover:-translate-y-px text-[#455970] border-[#dce5ed] bg-white enabled:hover:border-[#b7c8d8] enabled:hover:bg-[#f8fafc] min-h-[39px] py-0 px-[13px] text-[10px] max-mobile:min-h-[39px]" onClick={() => move(-1)}><ArrowLeft size={16} />Previous</button>}<button className="button button-green min-h-[42px] py-0 px-4 border border-transparent rounded-lg inline-flex items-center justify-center gap-[9px] text-xs font-bold transition-all duration-200 enabled:hover:-translate-y-px text-white bg-green shadow-[0_5px_13px_rgba(7,155,89,.13)] enabled:hover:bg-green-dark enabled:hover:shadow-[0_8px_18px_rgba(7,155,89,.2)] min-h-[39px] py-0 px-[13px] text-[10px] min-w-[137px] max-mobile:flex-1 max-mobile:min-h-[39px] disabled:cursor-not-allowed disabled:opacity-50" onClick={() => move(1)} disabled={!canContinue}>{index === total - 1 ? 'Review answers' : 'Next question'} <ArrowRight size={16} /></button></div></div>
         </section>
-        <div className="question-footnote mt-[17px] flex items-center gap-2 text-[#8896a5] text-[9px] max-mobile:leading-[1.55]"><LockKeyhole size={14} /><span>Your unfinished responses are stored only in this browser session until you submit.</span></div>
+        <div className="question-footnote mt-[17px] flex items-center gap-2 text-[#8896a5] text-[9px] max-mobile:leading-[1.55]"><LockKeyhole size={14} /><span>Unfinished answers are saved on this device for 14 days, or until you submit.</span></div>
       </main>
       <footer className="questionnaire-footer py-[15px] px-[25px] border-t border-[#e5ebf0] flex justify-between text-[#96a2b0] text-[8px] tracking-[.7px] max-mobile:py-[13px] max-mobile:px-4 max-mobile:text-[7px]"><span className="first:font-bold">PHARMAINSIGHT RESEARCH</span><span className="first:font-bold">Understand. Improve. Innovate.</span></footer>
     </div>

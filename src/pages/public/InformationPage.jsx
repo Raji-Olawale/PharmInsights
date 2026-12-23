@@ -3,6 +3,7 @@ import {
   ArrowRight,
   LoaderCircle,
 } from "lucide-react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { z } from "zod";
@@ -45,7 +46,8 @@ export default function InformationPage() {
     isLoading: categoriesLoading,
     error: categoriesError,
   } = useCategories();
-  const { startDraft } = useDrafts();
+  const { drafts, startDraft, clearDraft } = useDrafts();
+  const [confirmReset, setConfirmReset] = useState(false);
   const {
     register,
     handleSubmit,
@@ -77,6 +79,33 @@ export default function InformationPage() {
           This stakeholder category is not available in the research database.
         </p>
         <Link to="/select-category">Choose another category</Link>
+      </div>
+    );
+
+  const draft = drafts[slug];
+  const savedCount = Object.values(draft?.answers ?? {}).filter((item) => item.answer.trim()).length;
+
+  if (savedCount > 0)
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-page p-6">
+        <div className="w-full max-w-[460px] rounded-xl border border-[#e3eaf0] bg-white p-6 text-center">
+          <h1 className="mt-0 mb-2 text-navy font-display text-xl">Continue where you left off?</h1>
+          <p className="mb-5 text-xs leading-relaxed text-[#6f8092]">
+            {savedCount} saved {savedCount === 1 ? "answer" : "answers"} for {draft.respondent?.business || category.name} on this device.
+          </p>
+          <div className="grid gap-2.5">
+            <Link to={categoryPath(slug, "questions")} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#079b59] px-4 text-xs font-bold text-white">
+              Continue <ArrowRight size={16} />
+            </Link>
+            <button
+              type="button"
+              className="min-h-11 rounded-lg border border-[#dce5ed] bg-white px-4 text-xs font-bold text-[#455970]"
+              onClick={() => (confirmReset ? clearDraft(slug) : setConfirmReset(true))}
+            >
+              {confirmReset ? "Tap again to delete saved answers" : "Start again"}
+            </button>
+          </div>
+        </div>
       </div>
     );
 

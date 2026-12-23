@@ -107,7 +107,7 @@ export const researchService = {
       employeeCount: respondent?.employeeCount ?? null,
       yearsOperating: respondent?.yearsOperating ?? null,
     }
-    const pAnswers = answers.slice(0, 50).map((answer) => ({
+    const pAnswers = answers.slice(0, 150).map((answer) => ({
       question_id: answer.questionId,
       answer_text: answer.answer.slice(0, 5000),
       follow_up_answer: answer.followUp.slice(0, 5000),

@@ -27,7 +27,7 @@ export default function HomePage() {
               <a className="text-link inline-flex items-center gap-2 text-[#39516b] text-xs font-bold hover:text-green" href="#purpose">Our purpose <ArrowDown size={16} /></a>
             </div>
             <div className="hero-reassurance mt-[31px] flex flex-wrap gap-[21px] text-[#61738a] text-[11px] max-mobile:mt-[21px] max-mobile:gap-y-2.5 gap-x-[17px] max-mobile:text-[9px]">
-              <span className="inline-flex items-center gap-[7px]"><Clock3 size={16} />10 questions <i className="w-0.75 h-0.75 my-0 mx-px rounded-full bg-[#9aa8b8]" />5–10 minutes</span>
+              <span className="inline-flex items-center gap-[7px]"><Clock3 size={16} />Research questionnaire </span>
               <span className="inline-flex items-center gap-[7px]"><ShieldCheck size={17} />Your responses are confidential</span>
             </div>
           </div>
@@ -70,7 +70,7 @@ export default function HomePage() {
           })}
           {!isLoading && !error && data.length === 0 && <div className="admin-error p-[34px] border border-[#f0d7d1] rounded-[9px] bg-white"><h2 className="mt-0 mx-0 mb-2 text-[#934c43] text-sm">No categories are configured</h2><p className="mt-0 mx-0 mb-[17px] text-[#8c7671] text-[10px]">The research database returned no stakeholder categories.</p></div>}
         </div>
-        <div className="category-footnote mt-[25px] flex justify-center items-center gap-2 text-[#7e8da0] text-[10px] max-mobile:items-start max-mobile:justify-start max-mobile:text-[9px] max-mobile:leading-normal"><ShieldCheck size={16} />Takes about 5–10 minutes. Your responses will be kept confidential.</div>
+        <div className="category-footnote mt-[25px] flex justify-center items-center gap-2 text-[#7e8da0] text-[10px] max-mobile:items-start max-mobile:justify-start max-mobile:text-[9px] max-mobile:leading-normal"><ShieldCheck size={16} />Your responses will be kept confidential.</div>
       </section>
 
       <section className="purpose-section section-pad py-[82px] px-[34px] relative overflow-hidden pl-[max(34px,_calc((100%_-_1172px)/2))] pr-[max(34px,_calc((100%_-_1172px)/2))] grid grid-cols-[.8fr_1.2fr] items-center gap-[90px] text-white bg-navy max-laptop:gap-[50px] max-tablet:py-16 max-tablet:px-[25px] max-tablet:pr-[25px] max-tablet:pl-[25px] max-tablet:grid-cols-[.78fr_1.22fr] max-tablet:gap-[30px] max-mobile:py-[54px] max-mobile:px-5 max-mobile:py-[49px] max-mobile:px-5 max-mobile:block" id="purpose">
